@@ -1,0 +1,66 @@
+                                                                                                            erDiagram
+      USERS ||--o{ ROOMS : "hosts"                                                                                            USERS ||--o{ ROOM_PLAYERS : "joins"
+      USERS ||--o{ USER_SESSIONS : "plays"
+      USERS ||--o{ REFRESH_TOKENS : "owns"
+
+      ROOMS ||--o{ ROOM_PLAYERS : "contains"
+      ROOMS ||--o{ SESSIONS : "runs"
+
+      SESSIONS ||--o{ USER_SESSIONS : "tracks"
+
+      USERS {
+          bigint   user_id PK
+          string   username
+          string   email UK
+          string   password_hash
+          boolean  is_admin
+      }
+
+      ROOMS {
+          bigint   room_id PK
+          string   room_code UK "6 chars"
+          bigint   host_user_id FK
+          enum     status "WAITING|PLAYING|FINISHED"
+          datetime created_at
+          datetime closed_at
+      }
+
+      ROOM_PLAYERS {
+          bigint   room_player_id PK
+          bigint   room_id FK
+          bigint   user_id FK
+          boolean  is_active
+          string   websocket_session_id
+          datetime joined_at
+          datetime left_at
+      }
+
+      SESSIONS {
+          bigint   session_id PK
+          bigint   room_id FK
+          enum     status "WAITING|ACTIVE|FINISHED"
+          int      total_rounds
+          int      current_round
+          datetime started_at
+          datetime ended_at
+      }
+
+      USER_SESSIONS {
+          bigint   user_session_id PK
+          bigint   session_id FK
+          bigint   user_id FK
+          int      score
+          boolean  is_host
+          boolean  is_active
+          datetime joined_at
+          datetime left_at
+      }
+
+      REFRESH_TOKENS {
+          bigint   id PK
+          bigint   user_id FK
+          string   token_hash UK "SHA-256"
+          datetime expires_at
+          boolean  revoked
+          datetime created_at
+      }
